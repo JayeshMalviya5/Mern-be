@@ -2,6 +2,7 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const sequelize = require('./config/database');
+const models = require('./models'); // Import models to establish associations
 const routes = require('./routes');
 const { DataTypes } = require('sequelize')
 const app = express();
@@ -36,8 +37,17 @@ app.use((err, req, res, next) => {
   });
 });
 
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5001;
 
-app.listen(PORT, () => {
-  console.log(`🚀 Server is running on port ${PORT}`);
-});
+// Start server after database is ready
+sequelize.sync({ force: false })
+  .then(() => {
+    console.log('✅ Database tables synced');
+    app.listen(PORT, () => {
+      console.log(`🚀 Server is running on port ${PORT}`);
+    });
+  })
+  .catch(err => {
+    console.error('❌ Failed to sync database:', err.message);
+    process.exit(1);
+  });
