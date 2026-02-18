@@ -3,7 +3,7 @@ const express = require('express');
 const cors = require('cors');
 const sequelize = require('./config/database');
 const routes = require('./routes');
-
+const { DataTypes } = require('sequelize')
 const app = express();
 
 // Middleware
@@ -14,6 +14,16 @@ app.use(cors({
 }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+sequelize.sync({ alter: true })
+  .then(() => {
+    console.log('✅ Tables created/synced in RDS');
+  })
+  .catch((err) => {
+    console.error('❌ Error syncing tables:', err);
+  });
+
+
 
 // API Routes
 app.use('/api', routes);
