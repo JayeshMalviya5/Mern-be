@@ -14,16 +14,6 @@ const sequelize = new Sequelize(
   }
 );
 
-// Test Database Connection and Sync Models
-sequelize.authenticate()
-  .then(() => {
-    console.log('✅ Database connected successfully');
-    // Sync all models with the database
-    return sequelize.sync({ alter: true });
-  })
-  .then(() => {
-    console.log('✅ Database tables synced successfully');
-  })
-  .catch(err => console.error('❌ Database error:', err.message));
+// Just export sequelize, syncing happens in index.js
 
 module.exports = sequelize;

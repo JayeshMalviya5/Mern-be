@@ -27,10 +27,10 @@ app.use((err, req, res, next) => {
   });
 });
 
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5001;
 
 // Start server after database is ready
-sequelize.sync({ alter: true })
+sequelize.sync({ force: false })
   .then(() => {
     console.log('✅ Database tables synced');
     app.listen(PORT, () => {
