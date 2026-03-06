@@ -16,13 +16,7 @@ app.use(cors({
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-sequelize.sync({ alter: true })
-  .then(() => {
-    console.log('✅ Tables created/synced in RDS');
-  })
-  .catch((err) => {
-    console.error('❌ Error syncing tables:', err);
-  });
+
 
 
 
@@ -32,7 +26,7 @@ app.use('/api', routes);
 // Error handling middleware
 app.use((err, req, res, next) => {
   console.error(err.stack);
-  res.status(err.status || 500).json({ 
+  res.status(err.status || 500).json({
     error: err.message || 'Something went wrong!'
   });
 });

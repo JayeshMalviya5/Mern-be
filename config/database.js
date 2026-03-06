@@ -1,6 +1,15 @@
 require('dotenv').config();
 const { Sequelize } = require('sequelize');
 
+const dialectOptions = process.env.DB_HOST === 'localhost' || process.env.DB_HOST === '127.0.0.1'
+  ? {}
+  : {
+    ssl: {
+      require: true,
+      rejectUnauthorized: false
+    }
+  };
+
 // 🔐 STRICT RDS CONFIG — NO FALLBACKS
 const sequelize = new Sequelize(
   process.env.DB_NAME,
@@ -11,12 +20,7 @@ const sequelize = new Sequelize(
     port: Number(process.env.DB_PORT),
     dialect: 'postgres',
     logging: false,
-    dialectOptions: {
-      ssl: {
-        require: true,
-        rejectUnauthorized: false
-      }
-    }
+    dialectOptions
   }
 );
 sequelize.authenticate()
