@@ -21,7 +21,15 @@ app.use(express.urlencoded({ extended: true }));
 
 
 // API Routes
-app.use('/api', routes);
+const authMiddleware = require('./middlewares/authMiddleware');
+
+app.use('/api', (req, res, next) => {
+  // Bypass auth middleware for login and register routes
+  if (req.path.match(/^\/(login|register)$/)) {
+    return next();
+  }
+  return authMiddleware(req, res, next);
+}, routes);
 
 // Error handling middleware
 app.use((err, req, res, next) => {

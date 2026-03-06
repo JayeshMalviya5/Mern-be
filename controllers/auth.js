@@ -16,32 +16,9 @@ const buildAuthPayload = (user) => ({
 
 const buildToken = (userId) => jwt.sign({ userId }, process.env.JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
 
-const ALLOWED_ROLES = new Set(["USER", "ADMIN", "VENDOR"]);
-
-const validateRegisterInput = ({ name, email, password, role }) => {
-  if (!name?.trim() || !email?.trim() || !password) {
-    return "All fields are required";
-  }
-
-  if (password.length < 8) {
-    return "Password must be at least 8 characters";
-  }
-
-  if (!ALLOWED_ROLES.has(role)) {
-    return "Invalid role";
-  }
-
-  return null;
-};
-
 const login = async (req, res) => {
   try {
-    const email = sanitizeEmail(req.body.email);
-    const password = req.body.password;
-
-    if (!email || !password) {
-      return res.status(400).json({ message: "Email and password required" });
-    }
+    const { email, password } = req.body;
 
     const user = await User.findOne({
       where: { email },
@@ -49,33 +26,34 @@ const login = async (req, res) => {
     });
 
     if (!user || !(await bcrypt.compare(password, user.password))) {
-      return res.status(401).json({ message: "Invalid credentials" });
+      return res.status(401).json({
+        status: "error",
+        message: "Invalid email or password",
+      });
     }
 
     const token = buildToken(user.id);
 
     return res.status(200).json({
+      status: "success",
       message: "Login successful",
-      token,
-      user: buildAuthPayload(user),
+      data: {
+        user: buildAuthPayload(user),
+        token,
+      },
     });
   } catch (error) {
     console.error("Login error:", error);
-    return res.status(500).json({ message: "Server error" });
+    return res.status(500).json({
+      status: "error",
+      message: "An internal server error occurred",
+    });
   }
 };
 
 const register = async (req, res) => {
   try {
-    const name = req.body.name?.trim();
-    const email = sanitizeEmail(req.body.email);
-    const password = req.body.password;
-    const role = req.body.role || "USER";
-
-    const validationError = validateRegisterInput({ name, email, password, role });
-    if (validationError) {
-      return res.status(400).json({ message: validationError });
-    }
+    const { name, email, password, role } = req.body;
 
     const existingUser = await User.findOne({
       where: { email },
@@ -83,7 +61,10 @@ const register = async (req, res) => {
     });
 
     if (existingUser) {
-      return res.status(409).json({ message: "User already exists" });
+      return res.status(409).json({
+        status: "error",
+        message: "A user with this email already exists",
+      });
     }
 
     const hashedPassword = await bcrypt.hash(password, PASSWORD_SALT_ROUNDS);
@@ -96,16 +77,19 @@ const register = async (req, res) => {
       created_at: new Date(),
     });
 
-    const token = buildToken(user.id);
-
     return res.status(201).json({
+      status: "success",
       message: "User registered successfully",
-      token,
-      user: buildAuthPayload(user),
+      data: {
+        user: buildAuthPayload(user),
+      },
     });
   } catch (error) {
     console.error("Register error:", error);
-    return res.status(500).json({ message: "Server error" });
+    return res.status(500).json({
+      status: "error",
+      message: "An internal server error occurred",
+    });
   }
 };
 
